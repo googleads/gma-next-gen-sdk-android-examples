@@ -26,6 +26,9 @@ import android.widget.FrameLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
@@ -60,6 +63,7 @@ class SwipeableInterstitialFragment : AdFragment<FragmentSwipeableInterstitialBi
   private var holdDurationMs: Long = 0L
   private var requestedMaxScreenHoldSeconds = 0
   private var lastSettledPosition = 0
+  private var previousSystemBarsBehavior: Int? = null
   private val pageChangeCallback =
     object : ViewPager2.OnPageChangeCallback() {
       override fun onPageScrollStateChanged(state: Int) {
@@ -141,14 +145,34 @@ class SwipeableInterstitialFragment : AdFragment<FragmentSwipeableInterstitialBi
 
   override fun onResume() {
     super.onResume()
-    // Hide the host activity's action bar so the swipeable feed renders fullscreen.
+    // Hide the host activity's action bar and status bar so the swipeable feed renders fullscreen.
     (activity as? AppCompatActivity)?.supportActionBar?.hide()
+    val window = activity?.window
+    if (window != null) {
+      val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+      if (previousSystemBarsBehavior == null) {
+        previousSystemBarsBehavior = insetsController.systemBarsBehavior
+      }
+      insetsController.systemBarsBehavior =
+        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+      insetsController.hide(WindowInsetsCompat.Type.statusBars())
+    }
     checkScreenHoldOnReturn()
   }
 
   override fun onPause() {
-    // Restore the host activity's action bar when leaving the swipeable feed.
+    // Restore the host activity's action bar and status bar when leaving the swipeable feed.
     (activity as? AppCompatActivity)?.supportActionBar?.show()
+    val window = activity?.window
+    if (window != null) {
+      val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+      val savedBehavior = previousSystemBarsBehavior
+      if (savedBehavior != null) {
+        insetsController.systemBarsBehavior = savedBehavior
+        previousSystemBarsBehavior = null
+      }
+      insetsController.show(WindowInsetsCompat.Type.statusBars())
+    }
     super.onPause()
   }
 

@@ -23,6 +23,9 @@ import android.util.Log;
 import android.view.View;
 import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize;
@@ -202,6 +205,38 @@ public class SwipeableInterstitialSnippets {
   }
 
   // [END swipeable_interstitial_options_ad_size]
+
+  // [START swipeable_interstitial_inset_ad_size]
+  public void applySystemBarInsetsAndRequestAd(FrameLayout container) {
+    ViewCompat.setOnApplyWindowInsetsListener(
+        container,
+        (view, windowInsets) -> {
+          Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+          view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+
+          view.post(() -> {
+            float density = view.getResources().getDisplayMetrics().density;
+            int widthDp =
+                (int)
+                    ((view.getWidth() - view.getPaddingLeft() - view.getPaddingRight()) / density);
+            int heightDp =
+                (int)
+                    ((view.getHeight() - view.getPaddingTop() - view.getPaddingBottom()) / density);
+            if (widthDp <= 0 || heightDp <= 0) {
+              return;
+            }
+            SwipeableInterstitialAdRequest request =
+                new SwipeableInterstitialAdRequest.Builder(AD_UNIT_ID)
+                    .setAdSize(widthDp, heightDp)
+                    .build();
+            // TODO: Load the swipeable interstitial ad with the request.
+            Log.d(TAG, "Built request for " + widthDp + "x" + heightDp + " dp.");
+          });
+          return windowInsets;
+        });
+  }
+
+  // [END swipeable_interstitial_inset_ad_size]
 
   public void discardAd() {
     // [START discard_swipeable_interstitial]

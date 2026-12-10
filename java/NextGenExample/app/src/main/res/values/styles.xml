@@ -12,8 +12,11 @@
     <item name="android:textSize">12sp</item>
     <item name="android:text">@string/ad_attribution</item>
     <item name="android:background">#FFCC66</item>
-    <item name="android:width">15dp</item>
-    <item name="android:height">15dp</item>
+    <item name="android:gravity">center</item>
+    <item name="android:minWidth">18dp</item>
+    <item name="android:minHeight">18dp</item>
+    <item name="android:paddingStart">4dp</item>
+    <item name="android:paddingEnd">4dp</item>
   </style>
 
   <style name="roundedCorners" parent="AppTheme">

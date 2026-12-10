@@ -18,9 +18,13 @@ package com.example.nextgenexample.fullscreennative;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.nextgenexample.AdFragment;
 import com.example.nextgenexample.databinding.FragmentFullScreenNativeBinding;
@@ -53,6 +57,8 @@ public class FullScreenNativeFragment extends AdFragment<FragmentFullScreenNativ
       appCompatActivity.getSupportActionBar().hide();
     }
 
+    applyWindowInsets();
+
     NativeAd nativeAd = viewModel.getNativeAd();
     if (nativeAd != null) {
       displayNativeAd(nativeAd);
@@ -68,11 +74,31 @@ public class FullScreenNativeFragment extends AdFragment<FragmentFullScreenNativ
     super.onDestroyView();
   }
 
+  private void applyWindowInsets() {
+    int baseBottomMargin =
+        ((ViewGroup.MarginLayoutParams) binding.adInfoCard.getLayoutParams()).bottomMargin;
+    ViewCompat.setOnApplyWindowInsetsListener(
+        binding.adInfoCard,
+        (card, windowInsets) -> {
+          Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+          ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) card.getLayoutParams();
+          lp.bottomMargin = baseBottomMargin + insets.bottom;
+          card.setLayoutParams(lp);
+          return windowInsets;
+        });
+  }
+
   private void displayNativeAd(NativeAd nativeAd) {
     if (getActivity() != null) {
       getActivity()
           .runOnUiThread(
               () -> {
+                // Map each asset view property to the corresponding view in the layout.
+                binding.fullScreenNativeAd.setBodyView(binding.adBody);
+                binding.fullScreenNativeAd.setCallToActionView(binding.adCallToAction);
+                binding.fullScreenNativeAd.setHeadlineView(binding.adHeadline);
+                binding.fullScreenNativeAd.setIconView(binding.adAppIcon);
+
                 // Set the view element with the native ad assets.
                 binding.adBody.setText(nativeAd.getBody());
                 binding.adCallToAction.setText(nativeAd.getCallToAction());

@@ -24,10 +24,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"></com.google.android.libraries.ads.mobile.sdk.nativead.MediaView>
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/ad_info_card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
             android:layout_marginEnd="24dp"
+            android:layout_marginBottom="16dp"
             android:alpha="1.0"
             android:background="@drawable/rounded_corner"
             android:backgroundTint="#FFFFFF"
@@ -56,6 +58,7 @@
                 android:layout_marginBottom="24dp"
                 android:orientation="horizontal"
                 app:constraint_referenced_ids="ad_badge,ad_headline"
+                app:flow_horizontalGap="8dp"
                 app:flow_horizontalStyle="spread_inside"
                 app:flow_verticalAlign="center"
                 app:flow_wrapMode="chain"
@@ -65,9 +68,7 @@
                 app:layout_constraintStart_toStartOf="parent" />
             <TextView
                 android:id="@+id/ad_badge"
-                style="@style/AppTheme.AdAttribution"
-                android:layout_marginEnd="8dp"
-                app:layout_constraintEnd_toStartOf="@+id/ad_headline" />
+                style="@style/AppTheme.AdAttribution" />
             <TextView
                 android:id="@+id/ad_headline"
                 android:textStyle="bold"
@@ -76,6 +77,7 @@
                 android:layout_marginBottom="16dp"
                 android:ellipsize="middle"
                 android:singleLine="false"
+                android:textColor="@android:color/black"
                 android:textSize="16sp"
                 app:layout_constraintBottom_toTopOf="@+id/ad_body"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -83,11 +85,15 @@
                 app:layout_constraintStart_toStartOf="parent" />
             <TextView
                 android:id="@+id/ad_body"
-                android:layout_width="300dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
                 android:ellipsize="end"
+                android:maxLines="3"
                 android:singleLine="false"
+                android:textColor="#424242"
                 android:textSize="12sp"
                 app:layout_constraintBottom_toTopOf="@+id/ad_call_to_action"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -99,11 +105,10 @@
                 android:layout_width="250dp"
                 android:layout_height="35dp"
                 android:layout_marginBottom="24dp"
-                android:background="#009688"
-                android:backgroundTint="#009688"
                 android:gravity="center"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
+                app:backgroundTint="#009688"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.5"

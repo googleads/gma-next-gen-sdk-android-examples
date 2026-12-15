@@ -18,9 +18,13 @@ package com.example.nextgenexample.fullscreennative;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.nextgenexample.AdFragment;
 import com.example.nextgenexample.databinding.FragmentFullScreenNativeBinding;
@@ -48,10 +52,7 @@ public class FullScreenNativeFragment extends AdFragment<FragmentFullScreenNativ
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
     super.onViewCreated(view, savedInstanceState);
 
-    AppCompatActivity appCompatActivity = ((AppCompatActivity) getActivity());
-    if (appCompatActivity != null && appCompatActivity.getSupportActionBar() != null) {
-      appCompatActivity.getSupportActionBar().hide();
-    }
+    applyWindowInsets();
 
     NativeAd nativeAd = viewModel.getNativeAd();
     if (nativeAd != null) {
@@ -60,35 +61,76 @@ public class FullScreenNativeFragment extends AdFragment<FragmentFullScreenNativ
   }
 
   @Override
+  public void onResume() {
+    super.onResume();
+    if (getActivity() instanceof AppCompatActivity) {
+      AppCompatActivity appCompatActivity = (AppCompatActivity) getActivity();
+      if (appCompatActivity.getSupportActionBar() != null) {
+        appCompatActivity.getSupportActionBar().hide();
+      }
+    }
+  }
+
+  @Override
   public void onDestroyView() {
-    AppCompatActivity appCompatActivity = ((AppCompatActivity) getActivity());
-    if (appCompatActivity != null && appCompatActivity.getSupportActionBar() != null) {
-      appCompatActivity.getSupportActionBar().show();
+    if (getActivity() instanceof AppCompatActivity) {
+      AppCompatActivity appCompatActivity = (AppCompatActivity) getActivity();
+      if (appCompatActivity.getSupportActionBar() != null) {
+        appCompatActivity.getSupportActionBar().show();
+      }
     }
     super.onDestroyView();
   }
 
+  private void applyWindowInsets() {
+    ViewGroup.MarginLayoutParams initialParams =
+        (ViewGroup.MarginLayoutParams) binding.adInfoCard.getLayoutParams();
+    int baseStartMargin = initialParams.getMarginStart();
+    int baseEndMargin = initialParams.getMarginEnd();
+    int baseBottomMargin = initialParams.bottomMargin;
+    ViewCompat.setOnApplyWindowInsetsListener(
+        binding.adInfoCard,
+        (card, windowInsets) -> {
+          Insets insets =
+              windowInsets.getInsets(
+                  WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+          boolean isRtl = card.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+          int startInset = isRtl ? insets.right : insets.left;
+          int endInset = isRtl ? insets.left : insets.right;
+          ViewGroup.MarginLayoutParams layoutParams =
+              (ViewGroup.MarginLayoutParams) card.getLayoutParams();
+          layoutParams.setMarginStart(baseStartMargin + startInset);
+          layoutParams.setMarginEnd(baseEndMargin + endInset);
+          layoutParams.bottomMargin = baseBottomMargin + insets.bottom;
+          card.setLayoutParams(layoutParams);
+          return windowInsets;
+        });
+    ViewCompat.requestApplyInsets(binding.adInfoCard);
+  }
+
   private void displayNativeAd(NativeAd nativeAd) {
-    if (getActivity() != null) {
-      getActivity()
-          .runOnUiThread(
-              () -> {
-                // Set the view element with the native ad assets.
-                binding.adBody.setText(nativeAd.getBody());
-                binding.adCallToAction.setText(nativeAd.getCallToAction());
-                binding.adHeadline.setText(nativeAd.getHeadline());
-                if (nativeAd.getIcon() != null) {
-                  binding.adAppIcon.setImageDrawable(nativeAd.getIcon().getDrawable());
-                }
+    // Map each asset view property to the corresponding view in the layout.
+    binding.fullScreenNativeAd.setBodyView(binding.adBody);
+    binding.fullScreenNativeAd.setCallToActionView(binding.adCallToAction);
+    binding.fullScreenNativeAd.setHeadlineView(binding.adHeadline);
+    binding.fullScreenNativeAd.setIconView(binding.adAppIcon);
 
-                // Hide views for assets that don't have data.
-                binding.adAppIcon.setVisibility(
-                    nativeAd.getIcon() == null ? View.INVISIBLE : View.VISIBLE);
-
-                // Inform the Google Mobile Ads SDK that you have finished populating the native ad
-                // views with this native ad.
-                binding.fullScreenNativeAd.registerNativeAd(nativeAd, binding.adMedia);
-              });
+    // Set the view element with the native ad assets.
+    binding.adBody.setText(nativeAd.getBody());
+    binding.adCallToAction.setText(nativeAd.getCallToAction());
+    binding.adHeadline.setText(nativeAd.getHeadline());
+    if (nativeAd.getIcon() != null) {
+      binding.adAppIcon.setImageDrawable(nativeAd.getIcon().getDrawable());
     }
+
+    // Hide views for assets that don't have data.
+    binding.adBody.setVisibility(nativeAd.getBody() == null ? View.GONE : View.VISIBLE);
+    binding.adCallToAction.setVisibility(
+        nativeAd.getCallToAction() == null ? View.GONE : View.VISIBLE);
+    binding.adAppIcon.setVisibility(nativeAd.getIcon() == null ? View.INVISIBLE : View.VISIBLE);
+
+    // Inform the Google Mobile Ads SDK that you have finished populating the native ad views
+    // with this native ad.
+    binding.fullScreenNativeAd.registerNativeAd(nativeAd, binding.adMedia);
   }
 }

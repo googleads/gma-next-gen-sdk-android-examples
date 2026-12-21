@@ -25,12 +25,16 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.lifecycle.MutableLiveData;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
@@ -71,6 +75,7 @@ public class SwipeableInterstitialFragment
   private long holdDurationMs = 0L;
   private int requestedMaxScreenHoldSeconds = 0;
   private int lastSettledPosition = 0;
+  @Nullable private Integer previousSystemBarsBehavior;
 
   private enum AdLoadState {
     IDLE("", Color.TRANSPARENT),
@@ -176,20 +181,45 @@ public class SwipeableInterstitialFragment
   @Override
   public void onResume() {
     super.onResume();
-    // Hide the host activity's action bar so the swipeable feed renders fullscreen.
+    // Hide the host activity's action bar and status bar so the swipeable feed renders fullscreen.
     AppCompatActivity activity = (AppCompatActivity) getActivity();
-    if (activity != null && activity.getSupportActionBar() != null) {
-      activity.getSupportActionBar().hide();
+    if (activity != null) {
+      if (activity.getSupportActionBar() != null) {
+        activity.getSupportActionBar().hide();
+      }
+      Window window = activity.getWindow();
+      if (window != null) {
+        WindowInsetsControllerCompat insetsController =
+            WindowCompat.getInsetsController(window, window.getDecorView());
+        if (previousSystemBarsBehavior == null) {
+          previousSystemBarsBehavior = insetsController.getSystemBarsBehavior();
+        }
+        insetsController.setSystemBarsBehavior(
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        insetsController.hide(WindowInsetsCompat.Type.statusBars());
+      }
     }
     checkScreenHoldOnReturn();
   }
 
   @Override
   public void onPause() {
-    // Restore the host activity's action bar when leaving the swipeable feed.
+    // Restore the host activity's action bar and status bar when leaving the swipeable feed.
     AppCompatActivity activity = (AppCompatActivity) getActivity();
-    if (activity != null && activity.getSupportActionBar() != null) {
-      activity.getSupportActionBar().show();
+    if (activity != null) {
+      if (activity.getSupportActionBar() != null) {
+        activity.getSupportActionBar().show();
+      }
+      Window window = activity.getWindow();
+      if (window != null) {
+        WindowInsetsControllerCompat insetsController =
+            WindowCompat.getInsetsController(window, window.getDecorView());
+        if (previousSystemBarsBehavior != null) {
+          insetsController.setSystemBarsBehavior(previousSystemBarsBehavior);
+          previousSystemBarsBehavior = null;
+        }
+        insetsController.show(WindowInsetsCompat.Type.statusBars());
+      }
     }
     super.onPause();
   }
